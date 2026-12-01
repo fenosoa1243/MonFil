@@ -1,0 +1,25 @@
+import { FirebaseError } from 'firebase/app';
+
+const messages: Record<string, string> = {
+  'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse e-mail.',
+  'auth/invalid-email': "L'adresse e-mail n'est pas valide.",
+  'auth/weak-password': 'Le mot de passe est trop faible.',
+  'auth/user-not-found': 'E-mail ou mot de passe incorrect.',
+  'auth/wrong-password': 'E-mail ou mot de passe incorrect.',
+  'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
+  'auth/user-disabled': 'Ce compte a été désactivé.',
+  'auth/too-many-requests': 'Trop de tentatives. Réessayez dans quelques minutes.',
+  'auth/network-request-failed': 'Problème de connexion réseau. Vérifiez votre connexion internet.',
+  'auth/requires-recent-login': 'Pour des raisons de sécurité, reconnectez-vous puis réessayez.',
+  'auth/operation-not-allowed': "Cette méthode de connexion n'est pas activée dans Firebase.",
+  'auth/admin-restricted-operation': "Cette opération n'est pas activée dans Firebase.",
+  'permission-denied': "Accès refusé par les règles de sécurité Firestore.",
+  unavailable: 'Service momentanément indisponible. Vérifiez votre connexion.',
+};
+
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof FirebaseError) {
+    return messages[error.code] ?? `Une erreur est survenue (${error.code}).`;
+  }
+  return 'Une erreur inattendue est survenue.';
+}
