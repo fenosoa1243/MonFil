@@ -1,8 +1,25 @@
-#INITIALISATION
+# INITIALISATION
     _Instalation l'Ionic CLI
     _Configuration Capacitor
     _Instalation Firebase (Auth, Firestore, Storage, Messaging)
     _Instalation Plugins Capacitor
 
-  ##CONNEXION À FIREBASE (BASE DE DONNÉES)
+  ## CONNEXION À FIREBASE (BASE DE DONNÉES)
     _creation de la base dans le site Firebase avec le nom MonFil
+
+  ## Authentification
+    _Création de compte
+    _Connexion
+    _Déconnexion
+    _Mot de passe oublié
+    _Gestion de session
+    _Protection des routes
+    _Gestion du profil utilisateur
+
+  ## GESTION DES LISTES (CRUD)
+    Créer une liste
+    Afficher toutes les listes
+    Consulter une liste
+    Modifier une liste
+    Supprimer une liste
+    Ajouter un titre, une description et une couleur

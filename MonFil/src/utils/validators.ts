@@ -29,3 +29,15 @@ export function validatePasswordConfirmation(password: string, confirmation: str
   if (password !== confirmation) return 'Les mots de passe ne correspondent pas.';
   return null;
 }
+
+export function validateListTitle(value: string): string | null {
+  const title = value.trim();
+  if (!title) return 'Le titre est obligatoire.';
+  if (title.length > 100) return 'Le titre ne doit pas dépasser 100 caractères.';
+  return null;
+}
+
+export function validateListDescription(value: string): string | null {
+  if (value.trim().length > 500) return 'La description ne doit pas dépasser 500 caractères.';
+  return null;
+}
