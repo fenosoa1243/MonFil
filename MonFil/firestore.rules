@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fonctions utilitaires ----------
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isNullableText(d, field, maxLength) {
+      return !(field in d)
+        || d[field] == null
+        || (d[field] is string && d[field].size() <= maxLength);
+    }
+
+    function isNullableTimestamp(d, field) {
+      return !(field in d) || d[field] == null || d[field] is timestamp;
+    }
+
+    // ---------- Validation des documents ----------
+    function validUser(d, userId) {
+      return d.keys().hasOnly(['uid', 'name', 'email', 'photoURL', 'createdAt', 'fcmTokens'])
+        && d.keys().hasAll(['uid', 'name', 'email', 'createdAt'])
+        && d.uid == userId
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.email is string && d.email.size() <= 320
+        && isNullableText(d, 'photoURL', 2048)
+        && d.createdAt is timestamp
+        && (!('fcmTokens' in d) || (d.fcmTokens is list && d.fcmTokens.size() <= 20));
+    }
+
+    function validList(d, listId) {
+      return d.keys().hasOnly(['id', 'title', 'description', 'color', 'imageUrl', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['id', 'title', 'createdAt', 'updatedAt'])
+        && d.id == listId
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 100
+        && isNullableText(d, 'description', 500)
+        && isNullableText(d, 'color', 20)
+        && isNullableText(d, 'imageUrl', 2048)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function validTask(d, taskId) {
+      return d.keys().hasOnly(['id', 'title', 'description', 'dueDate', 'priority', 'status',
+                               'imageUrl', 'createdAt', 'updatedAt', 'completedAt'])
+        && d.keys().hasAll(['id', 'title', 'priority', 'status', 'createdAt', 'updatedAt'])
+        && d.id == taskId
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isNullableText(d, 'description', 1000)
+        && isNullableText(d, 'imageUrl', 2048)
+        && d.priority in ['low', 'medium', 'high']
+        && d.status in ['pending', 'completed']
+        && isNullableTimestamp(d, 'dueDate')
+        && isNullableTimestamp(d, 'completedAt')
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    // ---------- Données utilisateur ----------
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && validUser(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && validUser(request.resource.data, userId)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId);
+
+      match /lists/{listId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && validList(request.resource.data, listId);
+        allow update: if isOwner(userId)
+          && validList(request.resource.data, listId)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId);
+
+        match /tasks/{taskId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId) && validTask(request.resource.data, taskId);
+          allow update: if isOwner(userId)
+            && validTask(request.resource.data, taskId)
+            && request.resource.data.createdAt == resource.data.createdAt;
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      // TEMPORAIRE : uniquement pour le test de connexion (à supprimer après l'étape 3)
+      match /_connection_test/{docId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+    }
+
+    // Tout le reste est interdit
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

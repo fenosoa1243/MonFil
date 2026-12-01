@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MonFil</string>
+    <string name="title_activity_main">MonFil</string>
+    <string name="package_name">com.monfil.app</string>
+    <string name="custom_url_scheme">com.monfil.app</string>
+</resources>

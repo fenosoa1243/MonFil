@@ -1,5 +1,8 @@
-##INITIALISATION
-  _Instalation l'Ionic CLI
-  _Configuration Capacitor
-  _Instalation Firebase (Auth, Firestore, Storage, Messaging)
-  _Instalation Plugins Capacitor
+#INITIALISATION
+    _Instalation l'Ionic CLI
+    _Configuration Capacitor
+    _Instalation Firebase (Auth, Firestore, Storage, Messaging)
+    _Instalation Plugins Capacitor
+
+  ##CONNEXION À FIREBASE (BASE DE DONNÉES)
+    _creation de la base dans le site Firebase avec le nom MonFil

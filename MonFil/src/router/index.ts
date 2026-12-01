@@ -1,13 +1,16 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-
 import TabsPage from '../views/TabsPage.vue';
 
-const routes: RouteRecordRaw[] = [
+const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     redirect: '/tabs/tab1',
   },
+  {
+    path: '/firebase-test', // AJOUT (temporaire)
+    component: () => import('@/views/FirebaseTestPage.vue'), // AJOUT (temporaire)
+  }, // AJOUT (temporaire)
   {
     path: '/tabs/',
     component: TabsPage,
