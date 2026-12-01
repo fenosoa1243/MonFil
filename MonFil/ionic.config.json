@@ -1,0 +1,7 @@
+{
+  "name": "MonFil",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
