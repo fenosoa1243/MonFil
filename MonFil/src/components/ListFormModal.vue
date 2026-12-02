@@ -108,6 +108,7 @@ import { DEFAULT_LIST_COLOR, LIST_COLORS } from '@/utils/colors';
 import { showToast } from '@/utils/feedback';
 import { getErrorMessage } from '@/utils/firebaseErrors';
 import { validateListDescription, validateListTitle } from '@/utils/validators';
+import { useReminderPermission } from '@/composables/useReminderPermission';
 
 const props = defineProps<{
   isOpen: boolean;

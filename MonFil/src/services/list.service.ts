@@ -26,7 +26,7 @@ const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
 
 export function subscribeToLists(
   uid: string,
-  onData: (lists: TaskList[]) => void,
+  onData: (lists: TaskList[], fromCache: boolean) => void,
   onError: (error: FirestoreError) => void
 ): Unsubscribe {
   const listsQuery = query(listsCollection(uid), orderBy('createdAt', 'desc'));
@@ -37,7 +37,8 @@ export function subscribeToLists(
       onData(
         snapshot.docs.map(
           (document) => ({ ...document.data(SNAPSHOT_OPTIONS), id: document.id }) as TaskList
-        )
+        ),
+        snapshot.metadata.fromCache
       );
     },
     onError

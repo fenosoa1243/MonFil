@@ -111,6 +111,7 @@
 
       <ion-button expand="block" color="danger" fill="outline" class="logout" @click="confirmLogout">
         <ion-icon slot="start" :icon="logOutOutline" />
+        <reminder-permission-card />
         Se déconnecter
       </ion-button>
     </ion-content>
@@ -148,6 +149,7 @@ import { getErrorMessage } from '@/utils/firebaseErrors';
 import { validateName, validatePassword, validatePasswordConfirmation } from '@/utils/validators';
 import { useImagePicker } from '@/composables/useImagePicker';
 import type { ImageChange } from '@/types/image';
+import ReminderPermissionCard from '@/components/ReminderPermissionCard.vue';
 
 const { user, profile, displayName, updateName, updatePhoto, changePassword, logout } = useAuth();
 const { chooseAction, pick } = useImagePicker();

@@ -9,9 +9,13 @@ import { watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonApp, IonRouterOutlet } from '@ionic/vue';
 import { useAuth } from '@/composables/useAuth';
+import { startReminderSync } from '@/composables/useReminderSync';
 
 const router = useRouter();
 const { isAuthenticated, initialized } = useAuth();
+
+// Rappels de tâches (sans effet dans le navigateur)
+startReminderSync(router);
 
 watch(isAuthenticated, (authenticated) => {
   if (!authenticated && initialized.value && router.currentRoute.value.meta.requiresAuth) {

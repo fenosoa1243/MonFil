@@ -35,7 +35,7 @@ const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
 export function subscribeToTasks(
   uid: string,
   listId: string,
-  onData: (tasks: Task[]) => void,
+  onData: (tasks: Task[], fromCache: boolean) => void,
   onError: (error: FirestoreError) => void
 ): Unsubscribe {
   const tasksQuery = query(tasksCollection(uid, listId), orderBy('createdAt', 'desc'));
@@ -46,13 +46,13 @@ export function subscribeToTasks(
       onData(
         snapshot.docs.map(
           (document) => ({ ...document.data(SNAPSHOT_OPTIONS), id: document.id }) as Task
-        )
+        ),
+        snapshot.metadata.fromCache
       );
     },
     onError
   );
 }
-
 /** Écoute une seule tâche. Retourne null si elle n'existe pas (ou plus). */
 export function subscribeToTask(
   uid: string,

@@ -34,19 +34,27 @@
     _Filtrer les tâches (toutes, à faire, terminées).
 
   ## GESTION DES TÂCHES (CRUD)
-  _Créer une tâche.
-  _Afficher les tâches.
-  _Consulter les détails d'une tâche.
-  _Modifier une tâche.
-  _Supprimer une tâche.
-  _Marquer une tâche comme terminée.
-  _Définir une priorité.
-  _Ajouter une date limite facultative.
+    _Créer une tâche.
+    _Afficher les tâches.
+    _Consulter les détails d'une tâche.
+    _Modifier une tâche.
+    _Supprimer une tâche.
+    _Marquer une tâche comme terminée.
+    _Définir une priorité.
+    _Ajouter une date limite facultative.
 
   ## UPLOAD ET GESTION DES IMAGES
-  _Sélectionner une image depuis la galerie.
-  _Prendre une photo.
-  _Ajouter une image à une liste.
-  _Ajouter une image à une tâche.
-  _Afficher les images.
-  _Modifier et supprimer une image.
+    _Sélectionner une image depuis la galerie.
+    _Prendre une photo.
+    _Ajouter une image à une liste.
+    _Ajouter une image à une tâche.
+    _Afficher les images.
+    _Modifier et supprimer une image.
+
+  ## NOTIFICATIONS LOCALES
+    _Demander les permissions.
+    _Programmer une notification pour une tâche non terminée.
+    _Détecter les dates limites.
+    _Annuler la notification si la tâche est terminée.
+    _Modifier la notification si la date change.
+    _Annuler la notification si la tâche est supprimée.

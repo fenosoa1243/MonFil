@@ -127,6 +127,7 @@ import { defaultDueDate, toLocalIsoString } from '@/utils/date';
 import { showToast } from '@/utils/feedback';
 import { getErrorMessage } from '@/utils/firebaseErrors';
 import { validateDueDate, validateTaskDescription, validateTaskTitle } from '@/utils/validators';
+import { useReminderPermission } from '@/composables/useReminderPermission';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -140,6 +141,7 @@ const emit = defineEmits<{
 }>();
 
 const { createTask, updateTask } = useTasks();
+const { ensureForTask } = useReminderPermission();
 
 const isEdit = computed(() => props.task !== null);
 
@@ -241,6 +243,8 @@ async function onSubmit() {
       await createTask(props.listId, input, options);
       await showToast('Tâche créée.', 'success');
     }
+    // Demande la permission d'afficher des notifications au premier rappel utile
+    if (input.dueDate) await ensureForTask();
     emit('close');
   } catch (error) {
     if (error instanceof UploadCancelledError) {
