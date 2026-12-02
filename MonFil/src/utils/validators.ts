@@ -41,3 +41,30 @@ export function validateListDescription(value: string): string | null {
   if (value.trim().length > 500) return 'La description ne doit pas dépasser 500 caractères.';
   return null;
 }
+
+export function validateTaskTitle(value: string): string | null {
+  const title = value.trim();
+  if (!title) return 'Le titre est obligatoire.';
+  if (title.length > 200) return 'Le titre ne doit pas dépasser 200 caractères.';
+  return null;
+}
+
+export function validateTaskDescription(value: string): string | null {
+  if (value.trim().length > 1000) return 'La description ne doit pas dépasser 1000 caractères.';
+  return null;
+}
+
+/**
+ * La date limite est facultative. Elle doit être dans le futur,
+ * sauf si elle n'a pas changé (modification d'une tâche déjà en retard).
+ */
+export function validateDueDate(date: Date | null, original: Date | null): string | null {
+  if (!date) return null;
+  if (Number.isNaN(date.getTime())) return "La date limite n'est pas valide.";
+
+  const unchanged = original !== null && original.getTime() === date.getTime();
+  if (!unchanged && date.getTime() <= Date.now()) {
+    return 'La date limite doit être dans le futur.';
+  }
+  return null;
+}

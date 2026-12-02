@@ -7,10 +7,10 @@
         </ion-buttons>
         <ion-title>{{ list?.title ?? 'Liste' }}</ion-title>
         <ion-buttons v-if="list" slot="end">
-          <ion-button aria-label="Modifier la liste" @click="modalOpen = true">
+          <ion-button aria-label="Modifier la liste" @click="listModalOpen = true">
             <ion-icon slot="icon-only" :icon="createOutline" />
           </ion-button>
-          <ion-button aria-label="Supprimer la liste" color="danger" @click="onDelete">
+          <ion-button aria-label="Supprimer la liste" color="danger" @click="onDeleteList">
             <ion-icon slot="icon-only" :icon="trashOutline" />
           </ion-button>
         </ion-buttons>
@@ -79,53 +79,55 @@
           </ion-segment-button>
         </ion-segment>
 
-        <ion-list v-if="filteredTasks.length > 0" lines="full">
-          <ion-item v-for="task in filteredTasks" :key="task.id">
-            <ion-icon
-              slot="start"
-              :icon="task.status === 'completed' ? checkmarkCircle : ellipseOutline"
-              :color="task.status === 'completed' ? 'success' : 'medium'"
-            />
-            <ion-label class="ion-text-wrap">
-              <h3 :class="{ done: task.status === 'completed' }">{{ task.title }}</h3>
-              <p v-if="task.dueDate" :class="{ overdue: isOverdue(task) }">
-                Échéance : {{ formatDate(task.dueDate) }}
-              </p>
-            </ion-label>
-            <ion-badge slot="end" :color="PRIORITY_COLORS[task.priority]">
-              {{ PRIORITY_LABELS[task.priority] }}
-            </ion-badge>
-          </ion-item>
+        <ion-list v-if="filteredTasks.length > 0" lines="full" class="tasks">
+          <task-item
+            v-for="task in filteredTasks"
+            :key="task.id"
+            :task="task"
+            @open="openTask"
+            @toggle="onToggle"
+            @delete="onDeleteTask"
+          />
         </ion-list>
 
-        <empty-state
-          v-else
-          :icon="documentTextOutline"
-          :title="emptyTitle"
-        />
+        <empty-state v-else :icon="documentTextOutline" :title="emptyTitle">
+          <ion-button v-if="filter === 'all'" @click="openCreateTask">Ajouter une tâche</ion-button>
+        </empty-state>
       </template>
 
       <div v-else class="center">
         <ion-spinner name="crescent" />
       </div>
+
+      <ion-fab v-if="list" slot="fixed" vertical="bottom" horizontal="end">
+        <ion-fab-button aria-label="Nouvelle tâche" @click="openCreateTask">
+          <ion-icon :icon="add" />
+        </ion-fab-button>
+      </ion-fab>
     </ion-content>
 
-    <list-form-modal :is-open="modalOpen" :list="list" @close="modalOpen = false" />
+    <list-form-modal :is-open="listModalOpen" :list="list" @close="listModalOpen = false" />
+    <task-form-modal
+      :is-open="taskModalOpen"
+      :list-id="listId"
+      :task="null"
+      @close="taskModalOpen = false"
+    />
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
   IonBackButton,
-  IonBadge,
   IonButton,
   IonButtons,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonIcon,
-  IonItem,
   IonLabel,
   IonList,
   IonPage,
@@ -138,26 +140,28 @@ import {
   useIonRouter,
 } from '@ionic/vue';
 import {
+  add,
   alertCircleOutline,
-  checkmarkCircle,
   createOutline,
   documentTextOutline,
-  ellipseOutline,
   trashOutline,
 } from 'ionicons/icons';
 import EmptyState from '@/components/EmptyState.vue';
 import ListFormModal from '@/components/ListFormModal.vue';
+import TaskFormModal from '@/components/TaskFormModal.vue';
+import TaskItem from '@/components/TaskItem.vue';
 import { useListDetails } from '@/composables/useListDetails';
 import { useLists } from '@/composables/useLists';
-import type { TaskFilter } from '@/types/task';
-import { formatDate } from '@/utils/date';
+import { useTasks } from '@/composables/useTasks';
+import type { Task, TaskFilter } from '@/types/task';
 import { confirmDialog, showToast } from '@/utils/feedback';
 import { getErrorMessage } from '@/utils/firebaseErrors';
-import { PRIORITY_COLORS, PRIORITY_LABELS, isOverdue } from '@/utils/tasks';
 
 const route = useRoute();
+const router = useRouter();
 const ionRouter = useIonRouter();
 const { deleteList } = useLists();
+const { toggleTaskStatus, removeTask } = useTasks();
 
 // On ne retient que des identifiants valides : pendant la transition de sortie,
 // Ionic peut brièvement exposer une route sans paramètre.
@@ -171,7 +175,8 @@ watch(
 
 const { list, filteredTasks, stats, filter, loading, notFound, error } = useListDetails(listId);
 
-const modalOpen = ref(false);
+const listModalOpen = ref(false);
+const taskModalOpen = ref(false);
 const deleting = ref(false);
 
 const emptyTitle = computed(() => {
@@ -187,7 +192,39 @@ function onFilterChange(event: CustomEvent) {
   }
 }
 
-async function onDelete() {
+function openCreateTask() {
+  taskModalOpen.value = true;
+}
+
+function openTask(task: Task) {
+  router.push(`/tabs/lists/${listId.value}/tasks/${task.id}`);
+}
+
+async function onToggle(task: Task) {
+  try {
+    await toggleTaskStatus(listId.value, task);
+  } catch (err) {
+    await showToast(getErrorMessage(err), 'danger');
+  }
+}
+
+async function onDeleteTask(task: Task) {
+  const confirmed = await confirmDialog({
+    header: 'Supprimer la tâche',
+    message: `« ${task.title} » sera supprimée définitivement.`,
+    confirmText: 'Supprimer',
+  });
+  if (!confirmed) return;
+
+  try {
+    await removeTask(listId.value, task.id);
+    await showToast('Tâche supprimée.', 'success');
+  } catch (err) {
+    await showToast(getErrorMessage(err), 'danger');
+  }
+}
+
+async function onDeleteList() {
   if (!list.value) return;
   const target = list.value;
 
@@ -272,12 +309,7 @@ ion-progress-bar {
   width: calc(100% - 24px);
 }
 
-h3.done {
-  text-decoration: line-through;
-  color: var(--ion-color-medium);
-}
-
-.overdue {
-  color: var(--ion-color-danger);
+.tasks {
+  padding-bottom: 96px; /* espace pour le bouton flottant */
 }
 </style>

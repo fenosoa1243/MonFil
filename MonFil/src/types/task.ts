@@ -17,6 +17,14 @@ export interface Task {
   completedAt: Timestamp | null;
 }
 
+/** Données saisies par l'utilisateur dans le formulaire. */
+export interface TaskInput {
+  title: string;
+  description: string;
+  dueDate: Date | null;
+  priority: TaskPriority;
+}
+
 export interface ListStats {
   total: number;
   completed: number;

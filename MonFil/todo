@@ -17,9 +17,18 @@
     _Gestion du profil utilisateur
 
   ## GESTION DES LISTES (CRUD)
-    Créer une liste
-    Afficher toutes les listes
-    Consulter une liste
-    Modifier une liste
-    Supprimer une liste
-    Ajouter un titre, une description et une couleur
+    _Créer une liste
+    _Afficher toutes les listes
+    _Consulter une liste
+    _Modifier une liste
+    _Supprimer une liste
+    _Ajouter un titre, une description et une couleur
+
+  ## FICHE DÉTAILLÉE D'UNE LISTE
+    _Afficher les informations de la liste.
+    _Afficher les tâches associées.
+    _Afficher le nombre total de tâches.
+    _Afficher les tâches terminées.
+    _Afficher les tâches restantes.
+    _Calculer la progression.
+    _Filtrer les tâches (toutes, à faire, terminées).
