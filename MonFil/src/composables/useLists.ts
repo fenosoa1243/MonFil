@@ -8,6 +8,7 @@ import {
 import type { ListInput, TaskList } from '@/types/list';
 import { getErrorMessage } from '@/utils/firebaseErrors';
 import { useAuth } from './useAuth';
+import type { ImageSaveOptions } from '@/types/image';
 
 // État partagé (singleton) : un seul écouteur Firestore pour toute l'application
 const lists = ref<TaskList[]>([]);
@@ -70,9 +71,12 @@ export function useLists() {
     return user.value.uid;
   }
 
-  const createList = (input: ListInput) => createListService(requireUid(), input);
-  const updateList = (listId: string, input: ListInput) =>
-    updateListService(requireUid(), listId, input);
+  const createList = (input: ListInput, options?: ImageSaveOptions) =>
+  createListService(requireUid(), input, options);
+
+  const updateList = (list: TaskList, input: ListInput, options?: ImageSaveOptions) =>
+    updateListService(requireUid(), list, input, options);
+
   const deleteList = (listId: string) => deleteListService(requireUid(), listId);
 
   return { lists, loading, error, createList, updateList, deleteList };

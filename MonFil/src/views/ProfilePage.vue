@@ -8,10 +8,24 @@
 
     <ion-content class="ion-padding">
       <div class="identity">
-        <ion-avatar class="avatar">
-          <img v-if="profile?.photoURL" :src="profile.photoURL" alt="Photo de profil" />
-          <div v-else class="initials">{{ initials }}</div>
-        </ion-avatar>
+        <button
+          type="button"
+          class="avatar-button"
+          :disabled="photoBusy"
+          aria-label="Changer la photo de profil"
+          @click="changePhoto"
+        >
+          <ion-avatar class="avatar">
+            <img v-if="profile?.photoURL" :src="profile.photoURL" alt="Photo de profil" />
+            <div v-else class="initials">{{ initials }}</div>
+          </ion-avatar>
+          <span class="camera-badge"><ion-icon :icon="cameraOutline" /></span>
+        </button>
+        <div v-if="photoBusy" class="photo-progress">
+          <ion-progress-bar :value="photoProgress / 100" />
+          <span>Envoi… {{ photoProgress }} %</span>
+        </div>
+
         <h2>{{ displayName }}</h2>
         <p class="email">{{ profile?.email ?? user?.email }}</p>
         <p class="since">Membre depuis le {{ formatDate(profile?.createdAt) }}</p>
@@ -124,15 +138,19 @@ import {
   IonTitle,
   IonToolbar,
   alertController,
+  IonProgressBar,
 } from '@ionic/vue';
-import { logOutOutline } from 'ionicons/icons';
+import { logOutOutline,cameraOutline } from 'ionicons/icons';
 import { useAuth } from '@/composables/useAuth';
 import { formatDate } from '@/utils/date';
 import { showToast } from '@/utils/feedback';
 import { getErrorMessage } from '@/utils/firebaseErrors';
 import { validateName, validatePassword, validatePasswordConfirmation } from '@/utils/validators';
+import { useImagePicker } from '@/composables/useImagePicker';
+import type { ImageChange } from '@/types/image';
 
-const { user, profile, displayName, updateName, changePassword, logout } = useAuth();
+const { user, profile, displayName, updateName, updatePhoto, changePassword, logout } = useAuth();
+const { chooseAction, pick } = useImagePicker();
 
 // ----- Nom -----
 const nameInput = ref('');
@@ -173,6 +191,39 @@ async function saveName() {
     await showToast(getErrorMessage(error), 'danger');
   } finally {
     savingName.value = false;
+  }
+}
+
+// ----- Photo de profil -----
+const photoBusy = ref(false);
+const photoProgress = ref(0);
+
+async function changePhoto() {
+  if (photoBusy.value) return;
+
+  const action = await chooseAction(!!profile.value?.photoURL);
+  if (!action) return;
+
+  let change: ImageChange;
+  if (action === 'remove') {
+    change = { type: 'remove' };
+  } else {
+    const blob = await pick(action);
+    if (!blob) return;
+    change = { type: 'replace', blob };
+  }
+
+  photoBusy.value = true;
+  photoProgress.value = 0;
+  try {
+    await updatePhoto(change, (percent) => {
+      photoProgress.value = percent;
+    });
+    await showToast(action === 'remove' ? 'Photo supprimée.' : 'Photo mise à jour.', 'success');
+  } catch (error) {
+    await showToast(getErrorMessage(error), 'danger');
+  } finally {
+    photoBusy.value = false;
   }
 }
 
@@ -285,5 +336,39 @@ async function confirmLogout() {
 
 .logout {
   margin: 8px 16px 24px;
+}
+
+.avatar-button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar-button .avatar {
+  margin-bottom: 12px;
+}
+
+.camera-badge {
+  position: absolute;
+  right: -4px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  border: 2px solid var(--ion-background-color);
+}
+
+.photo-progress {
+  width: 160px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+  margin-bottom: 8px;
 }
 </style>

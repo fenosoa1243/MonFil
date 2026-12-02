@@ -72,3 +72,7 @@ export async function changeUserPassword(currentPassword: string, newPassword: s
   await reauthenticateWithCredential(user, credential);
   await updatePassword(user, newPassword);
 }
+
+export async function updateAuthPhoto(user: User, photoURL: string | null): Promise<void> {
+  await updateProfile(user, { photoURL });
+}

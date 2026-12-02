@@ -11,12 +11,15 @@ import {
   type FirestoreError,
   type Unsubscribe,
 } from 'firebase/firestore';
+import type { ImageSaveOptions } from '@/types/image';
 import type { ListInput, TaskList } from '@/types/list';
 import { db } from './firebase';
+import { applyImageChange, deleteFolderQuietly } from './storage.service';
 import { deleteAllTasks } from './task.service';
 
 const listsCollection = (uid: string) => collection(db, 'users', uid, 'lists');
 const listRef = (uid: string, listId: string) => doc(db, 'users', uid, 'lists', listId);
+const listFolder = (uid: string, listId: string) => `users/${uid}/lists/${listId}`;
 
 // Pendant l'écriture, serverTimestamp() n'a pas encore de valeur : on utilise une estimation locale.
 const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const;
@@ -61,33 +64,62 @@ export function subscribeToList(
   );
 }
 
-export async function createList(uid: string, input: ListInput): Promise<string> {
+export async function createList(
+  uid: string,
+  input: ListInput,
+  options: ImageSaveOptions = {}
+): Promise<string> {
   const ref = doc(listsCollection(uid)); // génère l'identifiant
 
-  await setDoc(ref, {
-    id: ref.id,
-    title: input.title.trim(),
-    description: input.description.trim(),
-    color: input.color,
-    imageUrl: null,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+  await applyImageChange({
+    folder: `${listFolder(uid, ref.id)}/cover`,
+    currentUrl: null,
+    change: options.image,
+    onProgress: options.onProgress,
+    signal: options.signal,
+    save: async (imageUrl) => {
+      await setDoc(ref, {
+        id: ref.id,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        color: input.color,
+        imageUrl,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    },
   });
 
   return ref.id;
 }
 
-export async function updateList(uid: string, listId: string, input: ListInput): Promise<void> {
-  await updateDoc(listRef(uid, listId), {
-    title: input.title.trim(),
-    description: input.description.trim(),
-    color: input.color,
-    updatedAt: serverTimestamp(),
+export async function updateList(
+  uid: string,
+  list: TaskList,
+  input: ListInput,
+  options: ImageSaveOptions = {}
+): Promise<void> {
+  await applyImageChange({
+    folder: `${listFolder(uid, list.id)}/cover`,
+    currentUrl: list.imageUrl,
+    change: options.image,
+    onProgress: options.onProgress,
+    signal: options.signal,
+    save: async (imageUrl) => {
+      await updateDoc(listRef(uid, list.id), {
+        title: input.title.trim(),
+        description: input.description.trim(),
+        color: input.color,
+        imageUrl,
+        updatedAt: serverTimestamp(),
+      });
+    },
   });
 }
 
-/** Supprime la liste ET toutes ses tâches. */
+/** Supprime la liste, toutes ses tâches et tous ses fichiers Storage (couverture + images des tâches). */
 export async function deleteList(uid: string, listId: string): Promise<void> {
   await deleteAllTasks(uid, listId);
   await deleteDoc(listRef(uid, listId));
+  await deleteFolderQuietly(listFolder(uid, listId));
 }

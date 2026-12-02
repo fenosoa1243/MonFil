@@ -13,8 +13,15 @@ const messages: Record<string, string> = {
   'auth/requires-recent-login': 'Pour des raisons de sécurité, reconnectez-vous puis réessayez.',
   'auth/operation-not-allowed': "Cette méthode de connexion n'est pas activée dans Firebase.",
   'auth/admin-restricted-operation': "Cette opération n'est pas activée dans Firebase.",
-  'permission-denied': "Accès refusé par les règles de sécurité Firestore.",
+  'permission-denied': 'Accès refusé par les règles de sécurité Firestore.',
   unavailable: 'Service momentanément indisponible. Vérifiez votre connexion.',
+  'storage/unauthorized': "Envoi refusé par les règles de sécurité (type ou taille d'image non autorisés).",
+  'storage/unauthenticated': 'Vous devez être connecté pour envoyer une image.',
+  'storage/retry-limit-exceeded': "L'envoi a échoué : connexion trop instable. Réessayez.",
+  'storage/quota-exceeded': 'Quota de stockage dépassé.',
+  'storage/object-not-found': "L'image est introuvable.",
+  'storage/bucket-not-found': "Firebase Storage n'est pas configuré pour ce projet.",
+  'storage/unknown': "Une erreur est survenue pendant l'envoi de l'image.",
 };
 
 export function getErrorMessage(error: unknown): string {

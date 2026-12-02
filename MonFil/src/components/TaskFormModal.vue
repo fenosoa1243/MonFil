@@ -40,6 +40,15 @@
           :error-text="errors.description"
         />
 
+        <image-field
+          v-model="imageChange"
+          :current-url="task?.imageUrl ?? null"
+          :uploading="uploading"
+          :progress="progress"
+          :disabled="saving"
+          @cancel="cancelUpload"
+        />
+
         <div>
           <p class="field-label">Priorité</p>
           <ion-segment :value="priority" @ionChange="onPriorityChange">
@@ -81,7 +90,7 @@
         </ion-text>
 
         <ion-button expand="block" :disabled="saving" @click="onSubmit">
-          <ion-spinner v-if="saving" name="crescent" />
+          <ion-spinner v-if="saving && !uploading" name="crescent" />
           <span v-else>{{ isEdit ? 'Enregistrer' : 'Créer la tâche' }}</span>
         </ion-button>
       </div>
@@ -109,7 +118,10 @@ import {
   IonToggle,
   IonToolbar,
 } from '@ionic/vue';
+import ImageField from '@/components/ImageField.vue';
 import { useTasks } from '@/composables/useTasks';
+import { UploadCancelledError } from '@/services/storage.service';
+import type { ImageChange } from '@/types/image';
 import type { Task, TaskInput, TaskPriority } from '@/types/task';
 import { defaultDueDate, toLocalIsoString } from '@/utils/date';
 import { showToast } from '@/utils/feedback';
@@ -136,9 +148,15 @@ const description = ref('');
 const priority = ref<TaskPriority>('medium');
 const hasDueDate = ref(false);
 const dueValue = ref('');
+const imageChange = ref<ImageChange>({ type: 'keep' });
+const progress = ref(0);
 const saving = ref(false);
 const formError = ref('');
 const errors = reactive({ title: '', description: '', dueDate: '' });
+
+let abortController: AbortController | null = null;
+
+const uploading = computed(() => saving.value && imageChange.value.type === 'replace');
 
 // Réinitialise le formulaire à chaque ouverture
 watch(
@@ -152,6 +170,8 @@ watch(
     priority.value = props.task?.priority ?? 'medium';
     hasDueDate.value = due !== null;
     dueValue.value = due ? toLocalIsoString(due.toDate()) : '';
+    imageChange.value = { type: 'keep' };
+    progress.value = 0;
 
     errors.title = '';
     errors.description = '';
@@ -176,6 +196,10 @@ function onDueChange(event: CustomEvent) {
   if (typeof value === 'string') dueValue.value = value;
 }
 
+function cancelUpload() {
+  abortController?.abort();
+}
+
 async function onSubmit() {
   if (saving.value) return;
 
@@ -196,20 +220,37 @@ async function onSubmit() {
     priority: priority.value,
   };
 
+  const controller = new AbortController();
+  abortController = controller;
+  progress.value = 0;
   saving.value = true;
+
   try {
+    const options = {
+      image: imageChange.value,
+      onProgress: (percent: number) => {
+        progress.value = percent;
+      },
+      signal: controller.signal,
+    };
+
     if (props.task) {
-      await updateTask(props.listId, props.task.id, input);
+      await updateTask(props.listId, props.task, input, options);
       await showToast('Tâche mise à jour.', 'success');
     } else {
-      await createTask(props.listId, input);
+      await createTask(props.listId, input, options);
       await showToast('Tâche créée.', 'success');
     }
     emit('close');
   } catch (error) {
-    formError.value = getErrorMessage(error);
+    if (error instanceof UploadCancelledError) {
+      await showToast("Envoi de l'image annulé. Rien n'a été enregistré.", 'medium');
+    } else {
+      formError.value = getErrorMessage(error);
+    }
   } finally {
     saving.value = false;
+    abortController = null;
   }
 }
 </script>

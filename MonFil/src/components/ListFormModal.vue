@@ -1,5 +1,10 @@
 <template>
-  <ion-modal :is-open="isOpen" :backdrop-dismiss="!saving" :can-dismiss="!saving" @didDismiss="emit('close')">
+  <ion-modal
+    :is-open="isOpen"
+    :backdrop-dismiss="!saving"
+    :can-dismiss="!saving"
+    @didDismiss="emit('close')"
+  >
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
@@ -35,6 +40,15 @@
           :error-text="errors.description"
         />
 
+        <image-field
+          v-model="imageChange"
+          :current-url="list?.imageUrl ?? null"
+          :uploading="uploading"
+          :progress="progress"
+          :disabled="saving"
+          @cancel="cancelUpload"
+        />
+
         <div>
           <p class="color-label">Couleur</p>
           <div class="colors" role="radiogroup" aria-label="Couleur de la liste">
@@ -60,7 +74,7 @@
         </ion-text>
 
         <ion-button expand="block" :disabled="saving" @click="onSubmit">
-          <ion-spinner v-if="saving" name="crescent" />
+          <ion-spinner v-if="saving && !uploading" name="crescent" />
           <span v-else>{{ isEdit ? 'Enregistrer' : 'Créer la liste' }}</span>
         </ion-button>
       </div>
@@ -85,7 +99,10 @@ import {
   IonToolbar,
 } from '@ionic/vue';
 import { checkmark } from 'ionicons/icons';
+import ImageField from '@/components/ImageField.vue';
 import { useLists } from '@/composables/useLists';
+import { UploadCancelledError } from '@/services/storage.service';
+import type { ImageChange } from '@/types/image';
 import type { TaskList } from '@/types/list';
 import { DEFAULT_LIST_COLOR, LIST_COLORS } from '@/utils/colors';
 import { showToast } from '@/utils/feedback';
@@ -109,9 +126,15 @@ const isEdit = computed(() => props.list !== null);
 const title = ref('');
 const description = ref('');
 const color = ref<string>(DEFAULT_LIST_COLOR);
+const imageChange = ref<ImageChange>({ type: 'keep' });
+const progress = ref(0);
 const saving = ref(false);
 const formError = ref('');
 const errors = reactive({ title: '', description: '' });
+
+let abortController: AbortController | null = null;
+
+const uploading = computed(() => saving.value && imageChange.value.type === 'replace');
 
 // Réinitialise le formulaire à chaque ouverture
 watch(
@@ -121,12 +144,18 @@ watch(
     title.value = props.list?.title ?? '';
     description.value = props.list?.description ?? '';
     color.value = props.list?.color ?? DEFAULT_LIST_COLOR;
+    imageChange.value = { type: 'keep' };
+    progress.value = 0;
     errors.title = '';
     errors.description = '';
     formError.value = '';
   },
   { immediate: true }
 );
+
+function cancelUpload() {
+  abortController?.abort();
+}
 
 async function onSubmit() {
   if (saving.value) return;
@@ -136,22 +165,38 @@ async function onSubmit() {
   errors.description = validateListDescription(description.value) ?? '';
   if (errors.title || errors.description) return;
 
+  const controller = new AbortController();
+  abortController = controller;
+  progress.value = 0;
   saving.value = true;
+
   try {
     const input = { title: title.value, description: description.value, color: color.value };
+    const options = {
+      image: imageChange.value,
+      onProgress: (percent: number) => {
+        progress.value = percent;
+      },
+      signal: controller.signal,
+    };
 
     if (props.list) {
-      await updateList(props.list.id, input);
+      await updateList(props.list, input, options);
       await showToast('Liste mise à jour.', 'success');
     } else {
-      await createList(input);
+      await createList(input, options);
       await showToast('Liste créée.', 'success');
     }
     emit('close');
   } catch (error) {
-    formError.value = getErrorMessage(error);
+    if (error instanceof UploadCancelledError) {
+      await showToast("Envoi de l'image annulé. Rien n'a été enregistré.", 'medium');
+    } else {
+      formError.value = getErrorMessage(error);
+    }
   } finally {
     saving.value = false;
+    abortController = null;
   }
 }
 </script>

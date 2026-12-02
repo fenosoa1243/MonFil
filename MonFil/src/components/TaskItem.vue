@@ -23,6 +23,10 @@
         </p>
       </ion-label>
 
+      <ion-thumbnail v-if="task.imageUrl" slot="end" class="thumb">
+        <img :src="task.imageUrl" alt="" />
+      </ion-thumbnail>
+
       <ion-badge slot="end" :color="PRIORITY_COLORS[task.priority]">
         {{ PRIORITY_LABELS[task.priority] }}
       </ion-badge>
@@ -47,6 +51,7 @@ import {
   IonItemOptions,
   IonItemSliding,
   IonLabel,
+  IonThumbnail,
 } from '@ionic/vue';
 import { checkmarkCircle, ellipseOutline, timeOutline, trashOutline } from 'ionicons/icons';
 import type { Task } from '@/types/task';
@@ -84,5 +89,11 @@ h3.done {
 
 .overdue {
   color: var(--ion-color-danger);
+}
+
+.thumb {
+  --size: 44px;
+  --border-radius: 8px;
+  margin-inline: 8px 0;
 }
 </style>

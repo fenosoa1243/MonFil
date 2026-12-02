@@ -36,4 +36,7 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
+// Un envoi échoue après 60 s sans réseau (10 min par défaut)
+storage.maxUploadRetryTime = 60_000;
+
 export default app;

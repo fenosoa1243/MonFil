@@ -1,7 +1,9 @@
 import type { User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import type { ImageChange } from '@/types/image';
 import type { UserProfile } from '@/types/user';
 import { db } from './firebase';
+import { applyImageChange } from './storage.service';
 
 const userRef = (uid: string) => doc(db, 'users', uid);
 
@@ -37,4 +39,29 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
 export async function updateUserName(uid: string, name: string): Promise<void> {
   await updateDoc(userRef(uid), { name });
+}
+
+/** Ajoute, remplace ou supprime la photo de profil. Retourne la nouvelle URL (ou null). */
+export async function changeProfilePhoto(
+  uid: string,
+  currentUrl: string | null,
+  change: ImageChange,
+  onProgress?: (percent: number) => void,
+  signal?: AbortSignal
+): Promise<string | null> {
+  let resultUrl: string | null = currentUrl;
+
+  await applyImageChange({
+    folder: `users/${uid}/profile`,
+    currentUrl,
+    change,
+    onProgress,
+    signal,
+    save: async (imageUrl) => {
+      await updateDoc(userRef(uid), { photoURL: imageUrl });
+      resultUrl = imageUrl;
+    },
+  });
+
+  return resultUrl;
 }

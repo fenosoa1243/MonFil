@@ -7,9 +7,11 @@ import {
   observeAuthState,
   registerWithEmail,
   sendResetEmail,
+  updateAuthPhoto,
   updateDisplayName,
 } from '@/services/auth.service';
-import { ensureUserProfile, updateUserName } from '@/services/user.service';
+import { changeProfilePhoto, ensureUserProfile, updateUserName } from '@/services/user.service';
+import type { ImageChange } from '@/types/image';
 import type { UserProfile } from '@/types/user';
 
 // État partagé (singleton) : un seul écouteur pour toute l'application.
@@ -92,6 +94,26 @@ export function useAuth() {
     if (profile.value) profile.value = { ...profile.value, name: cleanName };
   }
 
+  /** Ajoute, remplace ou supprime la photo de profil. */
+  async function updatePhoto(
+    change: ImageChange,
+    onProgress?: (percent: number) => void
+  ): Promise<void> {
+    const authUser = currentUser.value;
+    if (!authUser) throw new Error('Aucun utilisateur connecté.');
+
+    const currentUrl = profile.value?.photoURL ?? null;
+    const newUrl = await changeProfilePhoto(authUser.uid, currentUrl, change, onProgress);
+
+    try {
+      await updateAuthPhoto(authUser, newUrl); // garde Firebase Auth synchronisé (non bloquant)
+    } catch (error) {
+      console.warn('Synchronisation de la photo avec Firebase Auth impossible :', error);
+    }
+
+    if (profile.value) profile.value = { ...profile.value, photoURL: newUrl };
+  }
+
   async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
     await changeUserPassword(currentPassword, newPassword);
   }
@@ -107,6 +129,7 @@ export function useAuth() {
     logout,
     resetPassword,
     updateName,
+    updatePhoto,
     changePassword,
   };
 }
