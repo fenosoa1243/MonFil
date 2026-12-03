@@ -111,7 +111,10 @@
 
       <ion-button expand="block" color="danger" fill="outline" class="logout" @click="confirmLogout">
         <ion-icon slot="start" :icon="logOutOutline" />
-        <reminder-permission-card />
+        <ion-button expand="block" fill="outline" router-link="/settings" class="settings-link">
+          <ion-icon slot="start" :icon="settingsOutline" />
+          Réglages et notifications
+        </ion-button>
         Se déconnecter
       </ion-button>
     </ion-content>
@@ -141,7 +144,7 @@ import {
   alertController,
   IonProgressBar,
 } from '@ionic/vue';
-import { logOutOutline,cameraOutline } from 'ionicons/icons';
+import { logOutOutline,cameraOutline,settingsOutline } from 'ionicons/icons';
 import { useAuth } from '@/composables/useAuth';
 import { formatDate } from '@/utils/date';
 import { showToast } from '@/utils/feedback';
@@ -149,7 +152,7 @@ import { getErrorMessage } from '@/utils/firebaseErrors';
 import { validateName, validatePassword, validatePasswordConfirmation } from '@/utils/validators';
 import { useImagePicker } from '@/composables/useImagePicker';
 import type { ImageChange } from '@/types/image';
-import ReminderPermissionCard from '@/components/ReminderPermissionCard.vue';
+
 
 const { user, profile, displayName, updateName, updatePhoto, changePassword, logout } = useAuth();
 const { chooseAction, pick } = useImagePicker();
@@ -373,4 +376,9 @@ async function confirmLogout() {
   color: var(--ion-color-medium);
   margin-bottom: 8px;
 }
+
+.settings-link {
+  margin: 8px 16px;
+}
+
 </style>

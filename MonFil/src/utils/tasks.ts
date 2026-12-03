@@ -31,3 +31,8 @@ export function filterTasks(tasks: Task[], filter: TaskFilter): Task[] {
 export function isOverdue(task: Task): boolean {
   return task.status === 'pending' && !!task.dueDate && task.dueDate.toMillis() < Date.now();
 }
+
+/** Version de isOverdue qui prend l'heure en paramètre (pour un affichage qui se met à jour). */
+export function isOverdueAt(task: Task, nowMs: number): boolean {
+  return task.status === 'pending' && !!task.dueDate && task.dueDate.toMillis() < nowMs;
+}

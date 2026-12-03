@@ -67,3 +67,13 @@
     _Gérer les notifications lorsque l'application est en arrière-plan.
     _Gérer les clics sur les notifications.
     _Configurer Firebase Cloud Functions pour les envois automatisés.
+
+  ## TABLEAU DE BORD (ACCUEIL)
+    _Message de bienvenue.
+    _Nombre de listes.
+    _Nombre total de tâches.
+    _Nombre de tâches terminées.
+    _Nombre de tâches restantes.
+    _Affichage des tâches en retard.
+    _Affichage des tâches proches de leur échéance.
+    _Accès rapide à la création d'une liste ou tâche.

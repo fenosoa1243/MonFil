@@ -31,6 +31,11 @@ const routes: Array<RouteRecordRaw> = [
     meta: { guestOnly: true },
   },
   {
+    path: '/settings',
+    component: () => import('@/views/SettingsPage.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/tabs/',
     component: TabsPage,
     meta: { requiresAuth: true }, // hérité par toutes les routes enfants
@@ -39,7 +44,7 @@ const routes: Array<RouteRecordRaw> = [
       { path: 'home', component: () => import('@/views/HomePage.vue') },
       { path: 'lists', component: () => import('@/views/ListsPage.vue') },
       { path: 'lists/:id', component: () => import('@/views/ListDetailsPage.vue') },
-      { path: 'lists/:id/tasks/:taskId', component: () => import('@/views/TaskDetailsPage.vue') }, // AJOUT
+      { path: 'lists/:id/tasks/:taskId', component: () => import('@/views/TaskDetailsPage.vue') },
       { path: 'profile', component: () => import('@/views/ProfilePage.vue') },
     ],
   },
