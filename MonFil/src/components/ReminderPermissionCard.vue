@@ -1,13 +1,13 @@
 <template>
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Rappels d'échéance</ion-card-title>
+      <ion-card-title>Notifications</ion-card-title>
     </ion-card-header>
 
     <ion-card-content class="content">
       <p v-if="!supported" class="muted">
-        Les rappels sont disponibles dans l'application Android. Ils ne fonctionnent pas dans le
-        navigateur.
+        Les notifications sont disponibles dans l'application Android. Elles ne fonctionnent pas
+        dans le navigateur.
       </p>
 
       <template v-else>
@@ -18,9 +18,10 @@
 
         <template v-if="permission === 'prompt'">
           <p class="muted">
-            Autorisez les notifications pour être prévenu à l'échéance de vos tâches.
+            Autorisez les notifications pour être prévenu à l'échéance de vos tâches et recevoir
+            les messages de MonFil.
           </p>
-          <ion-button expand="block" @click="request">Activer les rappels</ion-button>
+          <ion-button expand="block" @click="request">Activer les notifications</ion-button>
         </template>
 
         <p v-else-if="permission === 'denied'" class="muted">
@@ -29,9 +30,10 @@
         </p>
 
         <template v-else-if="permission === 'granted'">
+          <!-- Rappels locaux -->
           <template v-if="exactAlarm === 'denied'">
             <p class="muted">
-              Sans l'autorisation « Alarmes et rappels », Android peut retarder une notification de
+              Sans l'autorisation « Alarmes et rappels », Android peut retarder un rappel de
               quelques minutes.
             </p>
             <ion-button fill="outline" expand="block" @click="openExactAlarmSettings">
@@ -40,7 +42,19 @@
           </template>
 
           <ion-button fill="clear" expand="block" @click="sendTest">
-            Envoyer une notification de test
+            Tester un rappel local
+          </ion-button>
+
+          <!-- Notifications push -->
+          <ion-chip :color="pushStatus.color" class="status">
+            <ion-icon :icon="pushStatus.icon" />
+            <ion-label>{{ pushStatus.label }}</ion-label>
+          </ion-chip>
+
+          <p v-if="pushError" class="error">{{ pushError }}</p>
+
+          <ion-button v-if="pushRegistered" fill="clear" expand="block" @click="sendPushTest">
+            Tester une notification push
           </ion-button>
         </template>
       </template>
@@ -60,20 +74,42 @@ import {
   IonIcon,
   IonLabel,
 } from '@ionic/vue';
-import { checkmarkCircle, closeCircle, notificationsOutline } from 'ionicons/icons';
+import {
+  checkmarkCircle,
+  closeCircle,
+  cloudOutline,
+  notificationsOutline,
+} from 'ionicons/icons';
+import { usePushNotifications } from '@/composables/usePushNotifications';
 import { useReminderPermission } from '@/composables/useReminderPermission';
 
 const { supported, permission, exactAlarm, request, openExactAlarmSettings, sendTest } =
   useReminderPermission({ autoRefresh: true });
 
+const {
+  registered: pushRegistered,
+  lastError: pushError,
+  sendTest: sendPushTest,
+} = usePushNotifications();
+
 const status = computed(() => {
   if (permission.value === 'granted') {
-    return { color: 'success', icon: checkmarkCircle, label: 'Rappels activés' };
+    return { color: 'success', icon: checkmarkCircle, label: 'Notifications activées' };
   }
   if (permission.value === 'denied') {
     return { color: 'danger', icon: closeCircle, label: 'Notifications bloquées' };
   }
-  return { color: 'warning', icon: notificationsOutline, label: 'Rappels désactivés' };
+  return { color: 'warning', icon: notificationsOutline, label: 'Notifications désactivées' };
+});
+
+const pushStatus = computed(() => {
+  if (pushRegistered.value) {
+    return { color: 'success', icon: cloudOutline, label: 'Push : appareil enregistré' };
+  }
+  if (pushError.value) {
+    return { color: 'danger', icon: closeCircle, label: 'Push : enregistrement impossible' };
+  }
+  return { color: 'warning', icon: cloudOutline, label: 'Push : enregistrement en cours…' };
 });
 </script>
 
@@ -92,6 +128,12 @@ const status = computed(() => {
 .muted {
   margin: 0;
   color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--ion-color-danger);
   font-size: 0.9rem;
 }
 </style>

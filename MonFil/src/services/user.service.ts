@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { arrayRemove, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import type { ImageChange } from '@/types/image';
 import type { UserProfile } from '@/types/user';
 import { db } from './firebase';
@@ -64,4 +64,33 @@ export async function changeProfilePhoto(
   });
 
   return resultUrl;
+}
+
+const MAX_FCM_TOKENS = 20; // limite imposée par les règles Firestore
+
+/** Enregistre le jeton de cet appareil (et remplace l'ancien s'il a été rafraîchi). */
+export async function saveFcmToken(
+  uid: string,
+  token: string,
+  previousToken: string | null
+): Promise<void> {
+  const snapshot = await getDoc(userRef(uid));
+  const rawTokens: unknown = snapshot.data()?.fcmTokens;
+  const existing = Array.isArray(rawTokens)
+    ? rawTokens.filter((value): value is string => typeof value === 'string')
+    : [];
+
+  // Déjà à jour : aucune écriture
+  if (existing.includes(token) && (!previousToken || !existing.includes(previousToken))) return;
+
+  const tokens = [
+    ...existing.filter((value) => value !== token && value !== previousToken),
+    token,
+  ].slice(-MAX_FCM_TOKENS);
+
+  await updateDoc(userRef(uid), { fcmTokens: tokens });
+}
+
+export async function removeFcmToken(uid: string, token: string): Promise<void> {
+  await updateDoc(userRef(uid), { fcmTokens: arrayRemove(token) });
 }

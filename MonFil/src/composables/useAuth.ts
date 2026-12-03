@@ -13,6 +13,7 @@ import {
 import { changeProfilePhoto, ensureUserProfile, updateUserName } from '@/services/user.service';
 import type { ImageChange } from '@/types/image';
 import type { UserProfile } from '@/types/user';
+import { disablePushForUser } from '@/services/push.service';
 
 // État partagé (singleton) : un seul écouteur pour toute l'application.
 // shallowRef : on évite de rendre l'objet User de Firebase profondément réactif.
@@ -77,9 +78,19 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
+    const uid = currentUser.value?.uid;
+
+    // Désenregistre cet appareil pour ce compte, sans bloquer la déconnexion plus de 5 s
+    if (uid) {
+      await Promise.race([
+        disablePushForUser(uid),
+        new Promise<void>((resolve) => setTimeout(resolve, 5000)),
+      ]);
+    }
+
     await logoutUser();
   }
-
+  
   async function resetPassword(email: string): Promise<void> {
     await sendResetEmail(email);
   }

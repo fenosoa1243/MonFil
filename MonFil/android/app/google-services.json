@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "867325603977",
+    "project_id": "monfil",
+    "storage_bucket": "monfil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:867325603977:android:bf7fee328311a4aaea9658",
+        "android_client_info": {
+          "package_name": "com.monfil.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCc_MajCh9_wjrgTYTD86vqykyPQDUPET4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

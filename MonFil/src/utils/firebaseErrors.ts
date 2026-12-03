@@ -22,6 +22,10 @@ const messages: Record<string, string> = {
   'storage/object-not-found': "L'image est introuvable.",
   'storage/bucket-not-found': "Firebase Storage n'est pas configuré pour ce projet.",
   'storage/unknown': "Une erreur est survenue pendant l'envoi de l'image.",
+  'functions/unauthenticated': 'Vous devez être connecté.',
+  'functions/not-found': "La fonction d'envoi n'est pas déployée sur ce projet.",
+  'functions/unavailable': 'Service momentanément indisponible. Vérifiez votre connexion.',
+  'functions/internal': "Une erreur est survenue côté serveur lors de l'envoi.",
 };
 
 export function getErrorMessage(error: unknown): string {

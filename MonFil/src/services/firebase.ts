@@ -1,6 +1,7 @@
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getFunctions } from 'firebase/functions';
 import { getStorage } from 'firebase/storage';
 
 const env = import.meta.env;
@@ -30,11 +31,15 @@ const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID,
 };
 
+/** Région des Cloud Functions : doit correspondre à `REGION` dans functions/src/index.ts */
+export const FUNCTIONS_REGION = 'europe-west1';
+
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+export const functions = getFunctions(app, FUNCTIONS_REGION);
 
 // Un envoi échoue après 60 s sans réseau (10 min par défaut)
 storage.maxUploadRetryTime = 60_000;

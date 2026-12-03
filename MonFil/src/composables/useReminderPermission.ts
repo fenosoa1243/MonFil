@@ -12,6 +12,7 @@ import {
 } from '@/services/reminder.service';
 import { showToast } from '@/utils/feedback';
 import { resyncReminders } from './useReminderSync';
+import { syncPushRegistration } from './usePushNotifications';
 
 // État partagé entre tous les composants
 const permission = ref<ReminderPermission>('unsupported');
@@ -32,7 +33,10 @@ export function useReminderPermission(options: { autoRefresh?: boolean } = {}) {
     const after = before === 'prompt' ? await requestReminderPermission() : before;
 
     permission.value = after;
-    if (after === 'granted' && before !== 'granted') resyncReminders();
+    if (after === 'granted' && before !== 'granted') {
+      resyncReminders();
+      void syncPushRegistration();
+    }
     return after;
   }
 

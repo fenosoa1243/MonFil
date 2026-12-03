@@ -58,3 +58,12 @@
     _Annuler la notification si la tâche est terminée.
     _Modifier la notification si la date change.
     _Annuler la notification si la tâche est supprimée.
+
+  ## NOTIFICATIONS PUSH
+    _Configurer Firebase Cloud Messaging.
+    _Enregistrer le token FCM.
+    _Demander les permissions.
+    _Recevoir les notifications push.
+    _Gérer les notifications lorsque l'application est en arrière-plan.
+    _Gérer les clics sur les notifications.
+    _Configurer Firebase Cloud Functions pour les envois automatisés.
