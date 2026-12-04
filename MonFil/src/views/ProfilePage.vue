@@ -109,12 +109,13 @@
         </ion-card-content>
       </ion-card>
 
+      <ion-button expand="block" fill="outline" router-link="/settings" class="settings-link">
+        <ion-icon slot="start" :icon="settingsOutline" />
+          Réglages et notifications
+      </ion-button>
+
       <ion-button expand="block" color="danger" fill="outline" class="logout" @click="confirmLogout">
         <ion-icon slot="start" :icon="logOutOutline" />
-        <ion-button expand="block" fill="outline" router-link="/settings" class="settings-link">
-          <ion-icon slot="start" :icon="settingsOutline" />
-          Réglages et notifications
-        </ion-button>
         Se déconnecter
       </ion-button>
     </ion-content>
