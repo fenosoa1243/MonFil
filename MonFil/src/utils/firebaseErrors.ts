@@ -1,4 +1,5 @@
 import { FirebaseError } from 'firebase/app';
+import { ImageError } from './image';
 
 const messages: Record<string, string> = {
   'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse e-mail.',
@@ -29,6 +30,7 @@ const messages: Record<string, string> = {
 };
 
 export function getErrorMessage(error: unknown): string {
+  if (error instanceof ImageError) return error.message;
   if (error instanceof FirebaseError) {
     return messages[error.code] ?? `Une erreur est survenue (${error.code}).`;
   }
